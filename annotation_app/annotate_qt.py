@@ -113,20 +113,20 @@ class ConceptAnnotator(QMainWindow):
 	def display_meta(self):
 		QMessageBox.information(self,"Metadata", f"Segments: {self.metadata['segments']}\nCourse: {self.metadata['course']}\nLecture: {self.metadata['lecture']}")
 
-	"""def get_concepts(self):
+	def get_concepts(self):
 		concepts = []
 
 		i = 0
 		while i < len(self.labels):
 
-			if self.labels[i] == "B-CONCEPT":
+			if self.labels[i] == "B-Concept":
 
 				phrase = [self.tokens[i]]
 
 				j = i + 1
 				while (
 					j < len(self.labels)
-					and self.labels[j] == "I-CONCEPT"
+					and self.labels[j] == "I-Concept"
 				):
 					phrase.append(self.tokens[j])
 					j += 1
@@ -138,7 +138,7 @@ class ConceptAnnotator(QMainWindow):
 				i += 1
 
 		return concepts
-
+	"""
 	def clear_span(self, idx):
 
 		if self.labels[idx] == "O":
@@ -437,6 +437,10 @@ class ConceptAnnotator(QMainWindow):
 		btn.clicked.connect(self.save_bio)
 		controls.addWidget(btn)
 
+		btn = QPushButton("Export Concepts")
+		btn.clicked.connect(self.export_concepts)
+		controls.addWidget(btn)
+
 		btn = QPushButton("Clear All")
 		btn.clicked.connect(self.clear_all)
 		controls.addWidget(btn)
@@ -645,6 +649,22 @@ class ConceptAnnotator(QMainWindow):
 				j += 1
 
 			i = j
+
+	def export_concepts(self):
+		filename, _ = QFileDialog.getSaveFileName(
+			self,
+			"Export Concepts",
+			"concepts.txt",
+			"Text Files (*.txt)",
+		)
+		if not filename:
+			return
+		if not filename.lower().endswith(".txt"):
+			filename += ".txt"
+
+		with open(filename, "w", encoding="utf-8") as f:
+			for concept in self.get_concepts():
+				f.write(" ".join(concept) + "\n")
 
 	def save_bio(self):
 		if self.metadata['segments'] is None:
